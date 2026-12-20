@@ -1,5 +1,5 @@
-# @new200013 — NEW200013 4K VIDEO PLAYER MAX v151.0 SINGLE DIRECT APK WORKFLOW
-name: Build New200013 4K Video Player MAX v151 APK
+# @new200013 — NEW200013 4K VIDEO PLAYER MAX v153.0 SINGLE DIRECT APK WORKFLOW
+name: Build New200013 4K Video Player MAX v153 APK
 
 on:
   push:
@@ -57,7 +57,7 @@ jobs:
           exit 1
         fi
         PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-        echo "Building New200013 4K Video Player MAX v151 in: $PROJECT_DIR (@new200013)"
+        echo "Building New200013 4K Video Player MAX v153 in: $PROJECT_DIR (@new200013)"
         cd "$PROJECT_DIR"
         du -sh .
         if [ -f "gradle/wrapper/gradle-wrapper.properties" ]; then
@@ -87,17 +87,17 @@ jobs:
           echo "ERROR: APK not generated!"
           exit 1
         fi
-        cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v151.apk"
-        unzip -t -q "out_apk/New200013-4K-Video-Player-MAX-v151.apk"
-        sha256sum "out_apk/New200013-4K-Video-Player-MAX-v151.apk" > "out_apk/SHA256SUMS.txt"
+        cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v153.apk"
+        unzip -t -q "out_apk/New200013-4K-Video-Player-MAX-v153.apk"
+        sha256sum "out_apk/New200013-4K-Video-Player-MAX-v153.apk" > "out_apk/SHA256SUMS.txt"
         ls -lh out_apk/
 
     - name: Upload Direct Single APK to Actions Artifacts (compression-level 0)
       uses: actions/upload-artifact@v4
       with:
-        name: New200013-4K-Video-Player-MAX-v151-APK
+        name: New200013-4K-Video-Player-MAX-v153-APK
         path: |
-          out_apk/New200013-4K-Video-Player-MAX-v151.apk
+          out_apk/New200013-4K-Video-Player-MAX-v153.apk
           out_apk/SHA256SUMS.txt
         compression-level: 0
         retention-days: 30
@@ -106,9 +106,9 @@ jobs:
       uses: softprops/action-gh-release@v2
       continue-on-error: true
       with:
-        tag_name: v151.0-max
-        name: New200013 4K Video Player MAX v151.0 (@new200013)
-        body: "v151.0 MAX — Zero-Clip Anti-Crackle DynamicsProcessing Limiter in HW+ 10B + True VLC 250% Gain & Compressor in SW 10B (@new200013)."
+        tag_name: v153.0-max
+        name: New200013 4K Video Player MAX v153.0 (@new200013)
+        body: "v153.0 MAX — VLC-Style Clean 200% Boost (DynamicsProcessing -2.5 dBFS Limiter, No Speaker Crackle) + Clean SW 10B + Verified Media3 1.6.1 (@new200013)."
         files: |
-          out_apk/New200013-4K-Video-Player-MAX-v151.apk
+          out_apk/New200013-4K-Video-Player-MAX-v153.apk
           out_apk/SHA256SUMS.txt
