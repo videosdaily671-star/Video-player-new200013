@@ -108,7 +108,7 @@ jobs:
       with:
         tag_name: v154.0-max
         name: New200013 4K Video Player MAX v154.0 (@new200013)
-        body: "v154.0 MAX — Removed Custom Audio DSP (Zero Speaker Crackle) + Official VLC lib/audio.c 0-200% Volume + SW 10B TextureView Black Screen Fix (@new200013)."
+        body: "v154.0 MAX — Removed Custom Audio DSP (Zero Speaker Crackle) + Official VLC lib/audio.c 0-200% Volume + SW 10B TextureView Black Screen Fix + Fixed AndroidManifest.xml (@new200013)."
         files: |
           out_apk/New200013-4K-Video-Player-MAX-v154.apk
           out_apk/SHA256SUMS.txt
