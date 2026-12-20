@@ -1,0 +1,114 @@
+# @new200013 — NEW200013 4K VIDEO PLAYER MAX v151.0 SINGLE DIRECT APK WORKFLOW
+name: Build New200013 4K Video Player MAX v151 APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: new200013-max-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+    - name: Checkout @new200013 Repository
+      uses: actions/checkout@v4
+
+    - name: Auto-Extract Latest ZIP if Uploaded Directly
+      run: |
+        LATEST_ZIP=$(ls -t *.zip 2>/dev/null | head -n 1 || true)
+        if [ -n "$LATEST_ZIP" ] && [ -f "$LATEST_ZIP" ]; then
+          echo "Extracting $LATEST_ZIP..."
+          unzip -o -q "$LATEST_ZIP"
+        fi
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Setup Gradle 8.11.1
+      uses: gradle/actions/setup-gradle@v4
+      with:
+        gradle-version: '8.11.1'
+        cache-read-only: false
+
+    - name: Verify Extracted Repository (~115MB) & Build Debug APK
+      env:
+        GRADLE_OPTS: "-Xmx6144m -Dorg.gradle.daemon=false -Dorg.gradle.internal.http.socketTimeout=60000 -Dorg.gradle.internal.http.connectionTimeout=60000"
+      run: |
+        rm -f ~/.gradle/init.d/maven-mirror.gradle || true
+        SETTINGS_FILE=$(find . -maxdepth 3 -name "settings.gradle" | head -n 1)
+        if [ -z "$SETTINGS_FILE" ]; then
+          echo "ERROR: settings.gradle not found!"
+          find . -maxdepth 3
+          exit 1
+        fi
+        PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+        echo "Building New200013 4K Video Player MAX v151 in: $PROJECT_DIR (@new200013)"
+        cd "$PROJECT_DIR"
+        du -sh .
+        if [ -f "gradle/wrapper/gradle-wrapper.properties" ]; then
+          sed -i 's|gradle-[0-9.]*-all.zip|gradle-8.11.1-bin.zip|g' gradle/wrapper/gradle-wrapper.properties
+          sed -i 's|gradle-[0-9.]*-bin.zip|gradle-8.11.1-bin.zip|g' gradle/wrapper/gradle-wrapper.properties
+        fi
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+        ATTEMPT=1
+        MAX_ATTEMPTS=3
+        until gradle assembleDebug --no-daemon --max-workers=2 --stacktrace; do
+          if [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ]; then
+            echo "ERROR: Gradle build failed after $MAX_ATTEMPTS attempts!"
+            exit 1
+          fi
+          SLEEP_SEC=$((ATTEMPT * 15))
+          echo "Gradle attempt $ATTEMPT hit network issue. Sleeping ${SLEEP_SEC}s before retry..."
+          sleep "$SLEEP_SEC"
+          ATTEMPT=$((ATTEMPT + 1))
+        done
+
+    - name: Collect & Verify Single Direct APK (No Split)
+      run: |
+        mkdir -p out_apk
+        APK_PATH=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
+        if [ -z "$APK_PATH" ]; then
+          echo "ERROR: APK not generated!"
+          exit 1
+        fi
+        cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v151.apk"
+        unzip -t -q "out_apk/New200013-4K-Video-Player-MAX-v151.apk"
+        sha256sum "out_apk/New200013-4K-Video-Player-MAX-v151.apk" > "out_apk/SHA256SUMS.txt"
+        ls -lh out_apk/
+
+    - name: Upload Direct Single APK to Actions Artifacts (compression-level 0)
+      uses: actions/upload-artifact@v4
+      with:
+        name: New200013-4K-Video-Player-MAX-v151-APK
+        path: |
+          out_apk/New200013-4K-Video-Player-MAX-v151.apk
+          out_apk/SHA256SUMS.txt
+        compression-level: 0
+        retention-days: 30
+
+    - name: Publish Direct Single APK to GitHub Releases (No Split, No ZIP)
+      uses: softprops/action-gh-release@v2
+      continue-on-error: true
+      with:
+        tag_name: v151.0-max
+        name: New200013 4K Video Player MAX v151.0 (@new200013)
+        body: "v151.0 MAX — Zero-Clip Anti-Crackle DynamicsProcessing Limiter in HW+ 10B + True VLC 250% Gain & Compressor in SW 10B (@new200013)."
+        files: |
+          out_apk/New200013-4K-Video-Player-MAX-v151.apk
+          out_apk/SHA256SUMS.txt
